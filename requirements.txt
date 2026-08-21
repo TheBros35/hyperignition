@@ -1,0 +1,5 @@
+Django
+gunicorn
+pywinrm[credssp]
+python-dotenv
+whitenoise

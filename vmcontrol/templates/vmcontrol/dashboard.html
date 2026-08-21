@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperIgnition</title>
+<link rel="stylesheet" href="{% static 'vmcontrol/dashboard.css' %}">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="dot"></span>HyperIgnition</h1>
+    <span class="host">{{ request.get_host }}</span>
+  </header>
+
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="msg {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if error %}
+    <div class="error-banner">Couldn't reach the Hyper-V host: {{ error }}</div>
+  {% endif %}
+
+  {% if vms %}
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>State</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for vm in vms %}
+      <tr>
+        <td class="vm-name">{{ vm.Name }}</td>
+        <td>
+          <span class="pill {% if vm.State == 'Running' %}Running{% elif vm.State == 'Off' %}Off{% else %}other{% endif %}">
+            {{ vm.State }}
+          </span>
+        </td>
+        <td class="actions">
+          <form method="post" action="{% url 'dashboard-start' vm.Name %}">
+            {% csrf_token %}
+            <button type="submit" class="start" {% if vm.State == 'Running' %}disabled{% endif %}>Start</button>
+          </form>
+          <form method="post" action="{% url 'dashboard-stop' vm.Name %}">
+            {% csrf_token %}
+            <button type="submit" class="stop" {% if vm.State == 'Off' %}disabled{% endif %}>Stop</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% elif not error %}
+    <div class="empty">No VMs found on this host.</div>
+  {% endif %}
+
+  <footer>
+    <a href="{% url 'dashboard' %}">Refresh</a>
+  </footer>
+</div>
+</body>
+</html>
